@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0" />
+<title>Break & Retest Stock Scanner Pro Max</title>
+<style>
+:root{
+  --bg:#070a0f;--panel:#0d121a;--panel2:#111925;--border:#1d2a3a;--text:#edf3ff;--muted:#8fa0b8;
+  --green:#00e676;--green2:#093d2a;--red:#ff4d5e;--red2:#442029;--yellow:#ffb020;--yellow2:#3d3115;
+  --grey:#697386;--blue:#61dafb;--shadow:0 14px 40px rgba(0,0,0,.35);--radius:18px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at top,#101827 0,#070a0f 42%,#05070b 100%);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text)}
+.header{position:sticky;top:0;z-index:20;background:rgba(7,10,15,.88);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);padding:14px 16px}
+.header-inner{max-width:1260px;margin:0 auto;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+h1{font-size:20px;margin:0;letter-spacing:.3px}.subtitle{font-size:12px;color:var(--muted);margin-top:4px}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,select,button,textarea{background:#0b111a;color:var(--text);border:1px solid var(--border);border-radius:12px;padding:10px 12px;font-size:13px;outline:none}
+button{cursor:pointer;background:linear-gradient(135deg,#132033,#0c121c);font-weight:700}
+button.primary{background:linear-gradient(135deg,#0d7a4b,#064c31);border-color:#139b62}
+button:disabled{opacity:.55;cursor:not-allowed}
+.container{max-width:1260px;margin:0 auto;padding:16px}
+.top-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:14px;margin-bottom:14px}
+.panel{background:linear-gradient(180deg,rgba(17,25,37,.94),rgba(10,15,23,.94));border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px}
+.panel-title{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.9px;color:#c8d7ef;margin-bottom:10px}
+textarea{width:100%;min-height:78px;resize:vertical;color:#c6d4eb}
+.meta{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.metric{background:#080d14;border:1px solid #182334;border-radius:14px;padding:12px}
+.metric-label{font-size:11px;color:var(--muted);text-transform:uppercase}.metric-value{font-size:18px;font-weight:900;margin-top:4px}
+.regime{display:inline-flex;align-items:center;border-radius:999px;padding:5px 9px;font-size:12px;font-weight:900}
+.regime.trending{background:var(--green2);color:var(--green)}.regime.neutral{background:var(--yellow2);color:var(--yellow)}.regime.choppy{background:#202733;color:#aeb9ca}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{background:linear-gradient(180deg,#111925,#0b1119);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.card.bullish{border-color:rgba(0,230,118,.35)}.card.bearish{border-color:rgba(255,77,94,.35)}.card.watch{border-color:rgba(255,176,32,.45)}.card.notrade{border-color:#252f3f}
+.card-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:14px;border-bottom:1px solid var(--border)}
+.ticker{font-size:23px;font-weight:950;letter-spacing:.6px}.price{font-size:12px;color:var(--muted);margin-top:2px}
+.badges{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.badge{border-radius:999px;padding:5px 8px;font-size:11px;font-weight:900;border:1px solid transparent}
+.badge.aplus{background:var(--green2);color:var(--green)}.badge.valid{background:#0d314f;color:#5cc8ff}
+.badge.weak{background:var(--yellow2);color:var(--yellow)}.badge.no{background:#202733;color:#aeb9ca}
+.badge.bull{background:var(--green2);color:var(--green)}.badge.bear{background:var(--red2);color:var(--red)}
+.badge.neutral{background:#202733;color:#aeb9ca}
+.body{padding:14px}
+.score-row{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.score{font-size:26px;font-weight:950}.bar{height:9px;background:#101824;border-radius:999px;overflow:hidden;flex:1;border:1px solid #1a2637;min-width:120px}.fill{height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--yellow),var(--green))}
+.confidence-pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:7px 10px;font-size:12px;font-weight:950;background:#08131e;border:1px solid #1c3147;color:#d9ecff}
+.confidence-pill.high{background:var(--green2);border-color:rgba(0,230,118,.35);color:var(--green)}
+.confidence-pill.mid{background:var(--yellow2);border-color:rgba(255,176,32,.35);color:var(--yellow)}
+.confidence-pill.low{background:#202733;border-color:#344155;color:#aeb9ca}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.box{background:#080d14;border:1px solid #182334;border-radius:12px;padding:9px}
+.label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}.value{font-size:13px;font-weight:800;margin-top:3px;word-break:break-word}
+.tradebox{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.reason{background:#080d14;border:1px solid #182334;border-radius:12px;padding:10px;margin-top:9px}
+.reason h4{font-size:11px;text-transform:uppercase;color:#cdd9ec;letter-spacing:.6px;margin:0 0 6px}
+.reason p{font-size:12px;color:#aab8cc;line-height:1.45;margin:0}
+.footer-decision{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:#080d14;border-top:1px solid var(--border)}
+.decision{font-size:13px;font-weight:950}.decision.trade{color:var(--green)}.decision.watch{color:var(--yellow)}.decision.no{color:#aeb9ca}
+.small{font-size:11px;color:var(--muted);line-height:1.45}.error{color:var(--red)}
+.loader{display:none;margin-left:8px;color:var(--blue);font-size:12px}.loader.on{display:inline}
+.mode-pill{display:inline-flex;align-items:center;gap:6px;border:1px solid #21405f;background:#0a1724;color:#9fd7ff;border-radius:999px;padding:7px 10px;font-size:12px;font-weight:900}
+.mode-pill.live{border-color:#136b48;background:#062918;color:var(--green)}
+.reminder{border:1px solid rgba(255,176,32,.35);background:rgba(255,176,32,.07);border-radius:12px;padding:10px;margin-top:9px}
+.reminder h4{font-size:11px;text-transform:uppercase;color:var(--yellow);letter-spacing:.6px;margin:0 0 6px}.reminder p{font-size:12px;color:#d8caa7;line-height:1.45;margin:0}
+.auto-note{font-size:11px;color:#8fa0b8;margin-top:8px;line-height:1.45}.rank{font-size:11px;color:var(--muted);font-weight:800;margin-top:3px}
+
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.tab-btn{border-radius:999px;padding:9px 13px;font-size:12px}
+.tab-btn.active{background:linear-gradient(135deg,#0d7a4b,#064c31);border-color:#139b62}
+.tab-section{display:none}.tab-section.active{display:block}
+.journey-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.table-wrap{overflow:auto;border:1px solid var(--border);border-radius:14px;background:#080d14}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:900px}
+th,td{padding:9px 10px;border-bottom:1px solid #182334;text-align:left;white-space:nowrap}
+th{color:#c8d7ef;text-transform:uppercase;font-size:10px;letter-spacing:.6px;background:#0b111a;position:sticky;top:0}td{color:#aebbd0}
+.win{color:var(--green);font-weight:900}.loss{color:var(--red);font-weight:900}.openTrade{color:var(--yellow);font-weight:900}
+.summary-row{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:10px 0}
+.warnbox{border:1px solid rgba(255,176,32,.35);background:rgba(255,176,32,.06);border-radius:14px;padding:12px;color:#d8caa7;font-size:12px;line-height:1.45}
+.filter-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:14px}.checkline{display:flex;align-items:center;gap:8px;background:#080d14;border:1px solid #182334;border-radius:12px;padding:10px;font-size:12px;color:#c8d7ef}.checkline input{width:auto;padding:0}.risk-pill{display:inline-flex;border-radius:999px;padding:5px 8px;font-size:11px;font-weight:900;background:#202733;color:#aeb9ca}.risk-pill.ok{background:var(--green2);color:var(--green)}.risk-pill.warn{background:var(--yellow2);color:var(--yellow)}.risk-pill.bad{background:var(--red2);color:var(--red)}
+@media(max-width:980px){.journey-grid{grid-template-columns:1fr}.summary-row{grid-template-columns:repeat(2,1fr)}.filter-grid{grid-template-columns:repeat(2,1fr)}}
+
+@media(max-width:980px){.grid{grid-template-columns:repeat(2,1fr)}.top-grid{grid-template-columns:1fr}.meta{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.grid{grid-template-columns:1fr}.header-inner{align-items:flex-start}.controls{width:100%}input,select,button{width:100%}.tradebox{grid-template-columns:1fr}.kv{grid-template-columns:1fr}.ticker{font-size:22px}.filter-grid{grid-template-columns:1fr}.checkline input{width:auto}}
+
+.simple-mode{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.compact-panel{border-left:3px solid rgba(0,229,160,.35)}details.panel summary{cursor:pointer;list-style:none}details.panel summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="header-inner">
+    <div>
+      <h1>Break & Retest Stock Scanner Clean</h1>
+      <div class="subtitle">Automatic strict scanner with clean front screen, simple history, and simplified backtest.</div>
+    </div>
+    <div class="controls">
+      <input id="apiKey" type="password" placeholder="Polygon API key" />
+      <select id="tf">
+        <option value="5">5-minute</option>
+        <option value="15" selected>15-minute</option>
+        <option value="60">1-hour</option>
+        <option value="D">Daily</option>
+      </select>
+      <button id="saveBtn">Save Key</button>
+      <button id="scanBtn" class="primary">Scan Now</button>
+      <button id="autoBtn">Auto: OFF</button>
+      <select id="autoInterval">
+        <option value="300" selected>5m</option>
+        <option value="600">10m</option>
+        <option value="900">15m</option>
+      </select>
+      <span id="loading" class="loader">Scanning…</span>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <section class="top-grid">
+    <div class="panel">
+      <div class="panel-title">Watchlist Editor</div>
+      <textarea id="watchlist">AMZN, TSLA, AMD, NVDA, PLTR, SOFI, BAC, IBKR, IREN</textarea>
+      <div class="small">Use comma-separated US stock tickers. The API key is stored only in this browser via localStorage.</div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Scanner State</div>
+      <div class="meta">
+        <div class="metric"><div class="metric-label">Market Regime</div><div class="metric-value" id="regime"><span class="regime neutral">WAITING</span></div></div>
+        <div class="metric"><div class="metric-label">Last Updated</div><div class="metric-value" id="updated">—</div></div>
+        <div class="metric"><div class="metric-label">Scanned</div><div class="metric-value" id="count">0</div></div>
+        <div class="metric"><div class="metric-label">Trade Candidates</div><div class="metric-value" id="candidates">0</div></div>
+        <div class="metric"><div class="metric-label">Auto Mode</div><div class="metric-value" id="autoState"><span class="mode-pill">OFF</span></div></div>
+        <div class="metric"><div class="metric-label">API Status</div><div class="metric-value" id="apiStatus">SAFE</div></div>
+      </div>
+      <div class="small" style="margin-top:10px">Automatic decision rule: TRADE only appears when the setup passes every hard blocker. Entry Confidence % is a weighted technical-confidence estimate, not guaranteed historical accuracy. This version uses a cleaner front screen, rate-limit-safe sequential requests, and automatic cooldown after 429 errors.</div>
+    </div>
+  </section>
+
+  <section class="panel compact-panel">
+    <div class="panel-title">Automatic Scanner Mode</div>
+    <div class="simple-mode">
+      <span class="mode-pill">STRICT PROFESSIONAL</span>
+      <span class="small">The engine checks breakout, retest, confirmation, VWAP, EMA, RSI, volume, market alignment, and minimum 1:2 risk/reward automatically.</span>
+    </div>
+    <div class="warnbox">Only one small manual reminder remains: before entering an option trade, quickly check option bid/ask spread, volume/open interest, and fresh news or earnings risk.</div>
+    <div style="display:none">
+      <input id="minDollarVol" type="number" value="0" />
+      <input id="minBreakRvol" type="number" value="1.5" />
+      <select id="maxRetestDist"><option value="0.010" selected>1.00%</option></select>
+      <input id="timeFilter" type="checkbox" checked />
+      <input id="strictRegime" type="checkbox" checked />
+    </div>
+  </section>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="scannerTab">Scanner</button>
+    <button class="tab-btn" data-tab="historyTab">History</button>
+    <button class="tab-btn" data-tab="backtestTab">Simple Backtest</button>
+  </div>
+
+  <section id="scannerTab" class="tab-section active">
+    <section id="results" class="grid"></section>
+  </section>
+
+  <section id="historyTab" class="tab-section">
+    <div class="panel">
+      <div class="panel-title">Signal History</div>
+      <div class="controls" style="margin-bottom:10px">
+        <button id="refreshHistoryBtn">Refresh History</button>
+        <button id="exportHistoryBtn">Export CSV</button>
+        <button id="clearHistoryBtn">Clear History</button>
+      </div>
+      <div class="warnbox">History saves every scan result. Use it to review what the scanner marked as TRADE, WATCH, or NO TRADE.</div>
+      <div class="table-wrap" style="margin-top:10px"><table id="historyTable"></table></div>
+    </div>
+  </section>
+
+  <section id="backtestTab" class="tab-section">
+    <div class="journey-grid">
+      <div class="panel">
+        <div class="panel-title">Simple Backtest</div>
+        <div class="controls">
+          <input id="btTicker" placeholder="Ticker" value="TSLA" />
+          <select id="btTf"><option value="5">5-minute</option><option value="15" selected>15-minute</option><option value="60">1-hour</option><option value="D">Daily</option></select>
+          <select id="btDays"><option value="15">15 days</option><option value="30" selected>30 days</option><option value="60">60 days</option><option value="120">120 days</option><option value="260">260 days</option></select>
+          <button id="runBacktestBtn" class="primary">Run Backtest</button>
+        </div>
+        <div class="auto-note">Runs the same scanner rules on past candles and shows the result in simple form. It excludes commissions, true option spread, slippage, halts, and option pricing.</div>
+      </div>
+      <div class="panel"><div class="panel-title">Backtest Summary</div><div id="btSummary" class="summary-row"></div></div>
+    </div>
+    <details class="panel"><summary class="panel-title">Show Backtest Details</summary><div class="table-wrap"><table id="btTable"></table></div></details>
+  </section>
+</main>
+
+<script>
+const $ = (id)=>document.getElementById(id);
+const fmt = (n,d=2)=>Number.isFinite(n)?Number(n).toFixed(d):"—";
+const pct = (n)=>Number.isFinite(n)?(n*100).toFixed(2)+"%":"—";
+const DEFAULTS = ["AMZN","TSLA","AMD","NVDA","PLTR","SOFI","BAC","IBKR","IREN"];
+let autoTimer = null;
+let lastScanRunning = false;
+let lastApiCallAt = 0;
+let cooldownUntil = 0;
+const requestCache = new Map();
+const SAFE_REQUEST_GAP_MS = 13000;
+const CACHE_TTL_MS = 120000;
+
+window.addEventListener("load",()=>{
+  $("apiKey").value = localStorage.getItem("polygon_api_key") || "";
+  $("watchlist").value = localStorage.getItem("br_watchlist") || DEFAULTS.join(", ");
+  $("autoInterval").value = localStorage.getItem("br_auto_interval") || "300";
+  $("minDollarVol").value = "0";
+  $("minBreakRvol").value = localStorage.getItem("br_min_break_rvol") || "1.5";
+  $("maxRetestDist").value = localStorage.getItem("br_max_retest_dist") || "0.010";
+  $("timeFilter").checked = localStorage.getItem("br_time_filter") !== "false";
+  $("strictRegime").checked = localStorage.getItem("br_strict_regime") !== "false";
+  setupTabs();
+  renderHistory();
+  renderBacktestSummary(null);
+});
+$("saveBtn").onclick=()=>{
+  localStorage.setItem("polygon_api_key",$("apiKey").value.trim());
+  localStorage.setItem("br_watchlist",$("watchlist").value.trim());
+  saveQualitySettings();
+  alert("Saved in this browser.");
+};
+$("scanBtn").onclick=scan;
+$("autoBtn").onclick=toggleAuto;
+$("autoInterval").onchange=()=>{ localStorage.setItem("br_auto_interval", $("autoInterval").value); if(autoTimer){ stopAuto(); startAuto(); } };
+$("refreshHistoryBtn").onclick=renderHistory;
+$("exportHistoryBtn").onclick=exportHistoryCSV;
+$("clearHistoryBtn").onclick=()=>{ if(confirm("Clear scanner history from this browser?")){ localStorage.removeItem("br_signal_history"); renderHistory(); } };
+$("runBacktestBtn").onclick=runBacktest;
+
+
+function setupTabs(){
+  document.querySelectorAll('.tab-btn').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+      document.querySelectorAll('.tab-section').forEach(s=>s.classList.remove('active'));
+      btn.classList.add('active');
+      const target=$(btn.dataset.tab); if(target) target.classList.add('active');
+      if(btn.dataset.tab==='historyTab') renderHistory();
+    });
+  });
+}
+function saveQualitySettings(){
+  localStorage.setItem("br_min_break_rvol", $("minBreakRvol").value || "1.5");
+  localStorage.setItem("br_max_retest_dist", $("maxRetestDist").value || "0.010");
+  localStorage.setItem("br_time_filter", String($("timeFilter").checked));
+  localStorage.setItem("br_strict_regime", String($("strictRegime").checked));
+}
+function qualitySettings(){
+  return {
+    minDollarVol: 0,
+    minBreakRvol: Math.max(1, Number($("minBreakRvol").value) || 1.5),
+    maxRetestDist: Math.max(0.004, Number($("maxRetestDist").value) || 0.010),
+    timeFilter: !!$("timeFilter").checked,
+    strictRegime: !!$("strictRegime").checked
+  };
+}
+function regimeNameOf(regime){ return typeof regime === "string" ? regime : (regime && regime.name) || "NEUTRAL"; }
+function getHistory(){ try{return JSON.parse(localStorage.getItem('br_signal_history')||'[]')}catch(e){return []} }
+function setHistory(rows){ localStorage.setItem('br_signal_history', JSON.stringify(rows.slice(0,500))); }
+function saveScanHistory(results, regime, tf){
+  const now=new Date().toISOString();
+  const rows=results.filter(r=>!r.error).map(r=>({time:now,ticker:r.ticker,tf,regime,direction:r.direction,setupType:r.setupType,grade:r.grade,score:r.score||0,confidence:r.confidence||0,decision:r.decision,current:r.current,breakLevel:r.breakLevel,retestLevel:r.retestLevel,entry:r.entry,stop:r.stop,tp1:r.tp1,tp2:r.tp2,rr:r.rr,rsi:r.rsi,rvol:r.rvol,atr:r.atr,rejection:(r.rejection||[]).join('; ')}));
+  setHistory([...rows, ...getHistory()]);
+}
+function renderHistory(){
+  const rows=getHistory(); const table=$('historyTable'); if(!table) return;
+  if(!rows.length){ table.innerHTML='<tr><td>No history yet. Run a scan first.</td></tr>'; return; }
+  table.innerHTML='<thead><tr><th>Time</th><th>Ticker</th><th>TF</th><th>Decision</th><th>Dir</th><th>Grade</th><th>Score</th><th>Conf</th><th>Price</th><th>Entry</th><th>SL</th><th>TP1</th><th>R/R</th><th>Rejection</th></tr></thead><tbody>'+rows.map(r=>`<tr><td>${new Date(r.time).toLocaleString()}</td><td>${r.ticker}</td><td>${r.tf}</td><td class="${r.decision==='TRADE'?'win':r.decision==='WATCH'?'openTrade':'loss'}">${r.decision}</td><td>${r.direction}</td><td>${r.grade}</td><td>${r.score}</td><td>${r.confidence}%</td><td>${fmt(r.current)}</td><td>${fmt(r.entry)}</td><td>${fmt(r.stop)}</td><td>${fmt(r.tp1)}</td><td>${fmt(r.rr)}</td><td>${r.rejection||'—'}</td></tr>`).join('')+'</tbody>';
+}
+function exportHistoryCSV(){
+  const rows=getHistory(); if(!rows.length){ alert('No history to export.'); return; }
+  const headers=Object.keys(rows[0]);
+  const csv=[headers.join(','),...rows.map(r=>headers.map(h=>'"'+String(r[h]??'').replaceAll('"','""')+'"').join(','))].join('\n');
+  const blob=new Blob([csv],{type:'text/csv'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='break_retest_signal_history.csv'; a.click(); URL.revokeObjectURL(url);
+}
+function outcomeForSignal(r, futureBars, maxBars){
+  if(!futureBars.length || !Number.isFinite(r.entry)||!Number.isFinite(r.stop)||!Number.isFinite(r.tp1)) return {outcome:'OPEN',rMultiple:0,bars:0,exit:null};
+  const lim=futureBars.slice(0,maxBars);
+  for(let i=0;i<lim.length;i++){
+    const b=lim[i];
+    if(r.direction==='Bullish'){
+      const hitStop=b.l<=r.stop, hitTp=b.h>=r.tp1;
+      if(hitStop && hitTp) return {outcome:'LOSS',rMultiple:-1,bars:i+1,exit:r.stop};
+      if(hitTp) return {outcome:'WIN',rMultiple:Math.abs(r.tp1-r.entry)/Math.abs(r.entry-r.stop),bars:i+1,exit:r.tp1};
+      if(hitStop) return {outcome:'LOSS',rMultiple:-1,bars:i+1,exit:r.stop};
+    } else if(r.direction==='Bearish'){
+      const hitStop=b.h>=r.stop, hitTp=b.l<=r.tp1;
+      if(hitStop && hitTp) return {outcome:'LOSS',rMultiple:-1,bars:i+1,exit:r.stop};
+      if(hitTp) return {outcome:'WIN',rMultiple:Math.abs(r.entry-r.tp1)/Math.abs(r.stop-r.entry),bars:i+1,exit:r.tp1};
+      if(hitStop) return {outcome:'LOSS',rMultiple:-1,bars:i+1,exit:r.stop};
+    }
+  }
+  const last=lim[lim.length-1]; const risk=Math.abs(r.entry-r.stop)||1;
+  const openR = r.direction==='Bullish' ? (last.c-r.entry)/risk : (r.entry-last.c)/risk;
+  return {outcome:'OPEN',rMultiple:openR,bars:lim.length,exit:last.c};
+}
+function renderBacktestSummary(stats){
+  const el=$('btSummary'); if(!el) return;
+  if(!stats){ el.innerHTML=['Signals','Win Rate','Avg R','Net R','Max Loss Streak'].map(x=>`<div class="metric"><div class="metric-label">${x}</div><div class="metric-value">—</div></div>`).join(''); return; }
+  el.innerHTML=`<div class="metric"><div class="metric-label">Signals</div><div class="metric-value">${stats.signals}</div></div><div class="metric"><div class="metric-label">Win Rate</div><div class="metric-value">${fmt(stats.winRate,1)}%</div></div><div class="metric"><div class="metric-label">Avg R</div><div class="metric-value">${fmt(stats.avgR,2)}</div></div><div class="metric"><div class="metric-label">Net R</div><div class="metric-value">${fmt(stats.netR,2)}</div></div><div class="metric"><div class="metric-label">Max Loss Streak</div><div class="metric-value">${stats.maxLossStreak}</div></div>`;
+}
+async function runBacktest(){
+  const key=$('apiKey').value.trim(); if(!key){ alert('Enter a Polygon API key first.'); return; }
+  const ticker=$('btTicker').value.trim().toUpperCase(); const tf=$('btTf').value; const days=Number($('btDays').value);
+  $('runBacktestBtn').disabled=true; setApiStatus('BACKTEST '+ticker);
+  try{
+    const raw=await fetchAggs(ticker,tf,days,key);
+    const bars=tf==='D'?raw:raw.filter(b=>isRegular(b.t)||isPremarket(b.t));
+    const minBars=tf==='D'?80:120, forward=tf==='D'?10:tf==='60'?12:24;
+    const trades=[]; let lastSignalIndex=-999;
+    for(let i=minBars;i<bars.length-forward;i++){
+      if(i-lastSignalIndex<forward) continue;
+      const slice=bars.slice(0,i+1); const daily=tf==='D'?slice:aggregateDailyFromBars(slice);
+      let r; try{ r=evaluateTicker(ticker,slice,daily,tf,'NEUTRAL'); }catch(e){ continue; }
+      if(r.decision==='TRADE'){
+        const out=outcomeForSignal(r,bars.slice(i+1),forward);
+        trades.push({time:new Date(bars[i].t).toLocaleString(),direction:r.direction,score:r.score,confidence:r.confidence,entry:r.entry,stop:r.stop,tp1:r.tp1,rr:r.rr,outcome:out.outcome,rMultiple:out.rMultiple,bars:out.bars,exit:out.exit});
+        lastSignalIndex=i;
+      }
+    }
+    const wins=trades.filter(t=>t.outcome==='WIN').length; const closed=trades.filter(t=>t.outcome!=='OPEN');
+    let maxLs=0, curLs=0; for(const t of trades){ if(t.outcome==='LOSS'){curLs++; maxLs=Math.max(maxLs,curLs)} else if(t.outcome==='WIN') curLs=0; }
+    const netR=trades.reduce((a,t)=>a+(Number(t.rMultiple)||0),0);
+    renderBacktestSummary({signals:trades.length,winRate:closed.length?wins/closed.length*100:0,avgR:trades.length?netR/trades.length:0,netR,maxLossStreak:maxLs});
+    const table=$('btTable');
+    if(!trades.length){ table.innerHTML='<tr><td>No automatic TRADE signals found in this sample. That is acceptable; strict scanners should reject most candles.</td></tr>'; }
+    else table.innerHTML='<thead><tr><th>Date</th><th>Direction</th><th>Entry</th><th>Stop</th><th>TP1</th><th>Outcome</th><th>R Result</th></tr></thead><tbody>'+trades.map(t=>`<tr><td>${t.time}</td><td>${t.direction}</td><td>${fmt(t.entry)}</td><td>${fmt(t.stop)}</td><td>${fmt(t.tp1)}</td><td class="${t.outcome==='WIN'?'win':t.outcome==='LOSS'?'loss':'openTrade'}">${t.outcome}</td><td>${fmt(t.rMultiple,2)}</td></tr>`).join('')+'</tbody>';
+  }catch(e){ $('btTable').innerHTML=`<tr><td class="error">${e.message}</td></tr>`; }
+  setApiStatus('SAFE'); $('runBacktestBtn').disabled=false;
+}
+
+function startAuto(){
+  autoTimer = setInterval(()=>{ if(!lastScanRunning) scan(true); }, Number($("autoInterval").value)*1000);
+  $("autoBtn").textContent = "Auto: ON";
+  $("autoBtn").classList.add("primary");
+  $("autoState").innerHTML = '<span class="mode-pill live">ON · '+$("autoInterval").value+'s</span>';
+  scan(true);
+}
+function stopAuto(){
+  clearInterval(autoTimer); autoTimer=null;
+  $("autoBtn").textContent = "Auto: OFF";
+  $("autoBtn").classList.remove("primary");
+  $("autoState").innerHTML = '<span class="mode-pill">OFF</span>';
+}
+function toggleAuto(){ autoTimer ? stopAuto() : startAuto(); }
+
+function sleep(ms){ return new Promise(resolve=>setTimeout(resolve, ms)); }
+function setApiStatus(msg){ const el=$("apiStatus"); if(el) el.textContent=msg; }
+function dateISO(d){ return d.toISOString().slice(0,10); }
+function daysAgo(n){ const d=new Date(); d.setDate(d.getDate()-n); return d; }
+
+async function waitForRateSlot(label){
+  const now = Date.now();
+  if(now < cooldownUntil){
+    const wait = cooldownUntil - now;
+    setApiStatus(`COOLDOWN ${Math.ceil(wait/1000)}s`);
+    await sleep(wait);
+  }
+  const gap = Date.now() - lastApiCallAt;
+  if(gap < SAFE_REQUEST_GAP_MS){
+    const wait = SAFE_REQUEST_GAP_MS - gap;
+    setApiStatus(`WAIT ${Math.ceil(wait/1000)}s`);
+    await sleep(wait);
+  }
+  setApiStatus(`FETCH ${label}`);
+  lastApiCallAt = Date.now();
+}
+
+async function fetchAggs(ticker, tf, daysBack, apiKey){
+  const to = dateISO(new Date());
+  const from = dateISO(daysAgo(daysBack));
+  const cacheKey = `${ticker}|${tf}|${from}|${to}`;
+  const cached = requestCache.get(cacheKey);
+  if(cached && Date.now() - cached.time < CACHE_TTL_MS){
+    setApiStatus(`CACHE ${ticker}`);
+    return cached.data;
+  }
+  let url;
+  if(tf==="D"){
+    url = `https://api.polygon.io/v2/aggs/ticker/${ticker}/range/1/day/${from}/${to}?adjusted=true&sort=asc&limit=50000&apiKey=${apiKey}`;
+  } else {
+    const min = tf==="60" ? 60 : Number(tf);
+    url = `https://api.polygon.io/v2/aggs/ticker/${ticker}/range/${min}/minute/${from}/${to}?adjusted=true&sort=asc&limit=50000&apiKey=${apiKey}`;
+  }
+  await waitForRateSlot(ticker);
+  const res = await fetch(url);
+  if(res.status===429){
+    const retryAfter = Number(res.headers.get("Retry-After"));
+    const waitMs = Number.isFinite(retryAfter) && retryAfter>0 ? retryAfter*1000 : 65000;
+    cooldownUntil = Date.now() + waitMs;
+    setApiStatus(`429 · COOLDOWN ${Math.ceil(waitMs/1000)}s`);
+    throw new Error(`${ticker}: 429 rate limit. Scanner paused. Use fewer tickers, wait for cooldown, or use a higher API plan.`);
+  }
+  if(!res.ok) throw new Error(`${ticker}: API error ${res.status}`);
+  const json = await res.json();
+  if(json.status==="ERROR") throw new Error(`${ticker}: ${json.error || "API error"}`);
+  const data = (json.results||[]).map(x=>({t:x.t,o:x.o,h:x.h,l:x.l,c:x.c,v:x.v}));
+  requestCache.set(cacheKey,{time:Date.now(),data});
+  return data;
+}
+
+function ema(values, period){
+  const k=2/(period+1), out=[]; let prev=null;
+  values.forEach((v,i)=>{ prev = (prev===null)?v:(v*k+prev*(1-k)); out.push(prev); });
+  return out;
+}
+function rsi(closes, period=14){
+  const out=Array(closes.length).fill(null); let gains=0, losses=0;
+  for(let i=1;i<=period;i++){ const ch=closes[i]-closes[i-1]; if(ch>=0) gains+=ch; else losses-=ch; }
+  let avgG=gains/period, avgL=losses/period; out[period]=avgL===0?100:100-(100/(1+avgG/avgL));
+  for(let i=period+1;i<closes.length;i++){ const ch=closes[i]-closes[i-1]; const g=Math.max(ch,0), l=Math.max(-ch,0); avgG=(avgG*(period-1)+g)/period; avgL=(avgL*(period-1)+l)/period; out[i]=avgL===0?100:100-(100/(1+avgG/avgL));}
+  return out;
+}
+function atr(bars, period=14){
+  const tr=[]; for(let i=0;i<bars.length;i++){ if(i===0) tr.push(bars[i].h-bars[i].l); else tr.push(Math.max(bars[i].h-bars[i].l, Math.abs(bars[i].h-bars[i-1].c), Math.abs(bars[i].l-bars[i-1].c))); }
+  const out=[]; let prev=null; tr.forEach((v,i)=>{ if(i<period){ out.push(null); return; } if(i===period){ prev=tr.slice(1,period+1).reduce((a,b)=>a+b,0)/period; } else { prev=(prev*(period-1)+v)/period; } out.push(prev); });
+  return out;
+}
+function sessionVWAP(bars){
+  let pv=0, vol=0, lastDay="", out=[];
+  for(const b of bars){
+    const day = new Date(b.t).toLocaleDateString("en-US",{timeZone:"America/New_York"});
+    if(day!==lastDay){ pv=0; vol=0; lastDay=day; }
+    const typ=(b.h+b.l+b.c)/3; pv+=typ*b.v; vol+=b.v; out.push(vol?pv/vol:null);
+  }
+  return out;
+}
+function avg(arr){ const a=arr.filter(Number.isFinite); return a.length?a.reduce((x,y)=>x+y,0)/a.length:null; }
+function bodyPct(b){ return Math.abs(b.c-b.o)/(b.h-b.l || 1); }
+function upperWickPct(b){ return (b.h-Math.max(b.c,b.o))/(b.h-b.l || 1); }
+function lowerWickPct(b){ return (Math.min(b.c,b.o)-b.l)/(b.h-b.l || 1); }
+
+function pivots(bars, left=2,right=2){
+  const highs=[], lows=[];
+  for(let i=left;i<bars.length-right;i++){
+    let ph=true, pl=true;
+    for(let j=i-left;j<=i+right;j++){ if(j===i)continue; if(bars[j].h>=bars[i].h) ph=false; if(bars[j].l<=bars[i].l) pl=false; }
+    if(ph) highs.push({i,level:bars[i].h});
+    if(pl) lows.push({i,level:bars[i].l});
+  }
+  return {highs,lows};
+}
+function trendStructure(bars){
+  const p=pivots(bars.slice(-80),2,2), hs=p.highs.slice(-3).map(x=>x.level), ls=p.lows.slice(-3).map(x=>x.level);
+  const hh = hs.length>=2 && hs[hs.length-1] > hs[hs.length-2];
+  const hl = ls.length>=2 && ls[ls.length-1] > ls[ls.length-2];
+  const lh = hs.length>=2 && hs[hs.length-1] < hs[hs.length-2];
+  const ll = ls.length>=2 && ls[ls.length-1] < ls[ls.length-2];
+  return {hh,hl,lh,ll};
+}
+function etTimeParts(ms){
+  const parts = new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",hour:"2-digit",minute:"2-digit",hour12:false,weekday:"short"}).formatToParts(new Date(ms));
+  const map={}; parts.forEach(p=>map[p.type]=p.value);
+  return {hour:+map.hour, minute:+map.minute, weekday:map.weekday};
+}
+function isPremarket(ms){
+  const {hour,minute} = etTimeParts(ms); const m=hour*60+minute;
+  return m>=4*60 && m<9*60+30;
+}
+function isRegular(ms){
+  const {hour,minute}=etTimeParts(ms); const m=hour*60+minute;
+  return m>=9*60+30 && m<=16*60;
+}
+function isPreferredTradeWindow(ms, tf){
+  if(tf === "D") return true;
+  const {hour,minute}=etTimeParts(ms); const m=hour*60+minute;
+  const morning = m >= (9*60+45) && m <= (11*60+30);
+  const afternoon = m >= (14*60) && m <= (15*60+45);
+  return morning || afternoon;
+}
+function liquidityProfile(bars){
+  const recent = bars.slice(-30);
+  const dollarVals = recent.map(b=>b.c*b.v).filter(Number.isFinite);
+  const avgDollarVol = avg(dollarVals);
+  const last = bars[bars.length-1];
+  const avgVol = avg(recent.map(b=>b.v));
+  let risk = "OK";
+  if((avgDollarVol||0) < 10000000 || (avgVol||0) < 100000) risk = "HIGH";
+  else if((avgDollarVol||0) < 25000000 || (avgVol||0) < 250000) risk = "WATCH";
+  return {avgDollarVol, avgVol, price:last?.c, spreadRisk:risk};
+}
+function getPrevDayLevels(daily){
+  if(daily.length<2) return {pdh:null,pdl:null};
+  const prev = daily[daily.length-2];
+  return {pdh:prev.h,pdl:prev.l};
+}
+function aggregateDailyFromBars(bars){
+  const map = new Map();
+  for(const b of bars){
+    const day = new Date(b.t).toLocaleDateString("en-US",{timeZone:"America/New_York"});
+    if(!map.has(day)) map.set(day,{t:b.t,o:b.o,h:b.h,l:b.l,c:b.c,v:b.v});
+    else { const d=map.get(day); d.h=Math.max(d.h,b.h); d.l=Math.min(d.l,b.l); d.c=b.c; d.v+=b.v; }
+  }
+  return [...map.values()].sort((a,b)=>a.t-b.t);
+}
+function getPremarketLevels(intra){
+  const today = new Date().toLocaleDateString("en-US",{timeZone:"America/New_York"});
+  const todayPre = intra.filter(b=>new Date(b.t).toLocaleDateString("en-US",{timeZone:"America/New_York"})===today && isPremarket(b.t));
+  if(!todayPre.length) return {pmh:null,pml:null};
+  return {pmh:Math.max(...todayPre.map(b=>b.h)),pml:Math.min(...todayPre.map(b=>b.l))};
+}
+
+function classifyGrade(score){
+  if(score>=85) return "A+ Setup";
+  if(score>=70) return "Valid Setup";
+  if(score>=55) return "Weak Setup";
+  return "No Trade";
+}
+function entryConfidence(score, rr, rejectionCount, rsiVal, rvol, distFromLevel, regimeName, confirmation, extra={}){
+  let c = Number.isFinite(score) ? score : 0;
+  if(!confirmation) c -= 12;
+  c -= Math.min(32, rejectionCount * 7);
+  if(Number.isFinite(rr) && rr >= 3) c += 5;
+  if(Number.isFinite(rvol) && rvol >= 2) c += 4;
+  if(Number.isFinite(distFromLevel) && distFromLevel <= 0.004) c += 3;
+  if(Number.isFinite(distFromLevel) && distFromLevel > 0.010) c -= 10;
+  if(Number.isFinite(rsiVal) && (rsiVal > 72 || rsiVal < 28)) c -= 7;
+  if(extra.spreadRisk === "WATCH") c -= 6;
+  if(extra.spreadRisk === "HIGH") c -= 15;
+  if(extra.badTimeWindow) c -= 12;
+  if(extra.regimeConflict) c -= 14;
+  if(regimeName === "CHOPPY") c = Math.min(c, 40);
+  if(Number.isFinite(rr) && rr < 2) c = Math.min(c, 49);
+  if(rejectionCount > 0) c = Math.min(c, 74);
+  return Math.max(0, Math.min(97, Math.round(c)));
+}
+function confidenceClass(c){
+  if(c >= 80) return "high";
+  if(c >= 60) return "mid";
+  return "low";
+}
+function finalDecision(score, rr, rejectionCount, regimeName, hardBlock=false){
+  if(hardBlock) return "NO TRADE";
+  if(regimeName==="CHOPPY") return "NO TRADE";
+  if(score>=85 && rr>=2 && rejectionCount===0) return "TRADE";
+  if(score>=55) return "WATCH";
+  return "NO TRADE";
+}
+function executionReminder(r){
+  if(r.decision!=="TRADE") return "";
+  const side = r.direction==="Bullish" ? "above" : "below";
+  return 'Auto decision is TRADE only while price stays near the trigger. Entry Confidence is a model score, not a guaranteed win rate. Avoid auto-entry if option bid/ask spread is wide, option volume/open interest is weak, price is already stretched more than 0.30% '+side+' entry, or fresh earnings/news/halt risk appears.';
+}
+
+function evaluateTicker(ticker, bars, daily, tf, regimeInput, settings=qualitySettings()){
+  const regimeName = regimeNameOf(regimeInput);
+  const regimeDetail = typeof regimeInput === "object" && regimeInput ? regimeInput : {name:regimeName, alignment:"Unknown"};
+  if(bars.length<60) throw new Error(`${ticker}: not enough candles`);
+  const closes=bars.map(b=>b.c), vols=bars.map(b=>b.v);
+  const e9=ema(closes,9), e20=ema(closes,20), rs=rsi(closes,14), at=atr(bars,14), vw=sessionVWAP(bars);
+  const idx=bars.length-1, last=bars[idx], current=last.c;
+  const volAvg=avg(vols.slice(Math.max(0,idx-20),idx));
+  const rvol=volAvg?last.v/volAvg:null;
+  const structure=trendStructure(bars);
+  const dailyStructure=trendStructure(daily.length>20?daily:bars);
+  const {pdh,pdl}=getPrevDayLevels(daily);
+  const {pmh,pml}= tf==="D" ? {pmh:null,pml:null} : getPremarketLevels(bars);
+  const liq = liquidityProfile(bars);
+  const badTimeWindow = settings.timeFilter && !isPreferredTradeWindow(last.t, tf);
+  const regimeConflict = settings.strictRegime && (regimeName === "CHOPPY" || (regimeDetail && regimeDetail.alignment === "Mixed"));
+
+  const recent = bars.slice(-90);
+  const pp=pivots(recent,2,2);
+  const recentHighs=pp.highs.map(x=>x.level).slice(-5);
+  const recentLows=pp.lows.map(x=>x.level).slice(-5);
+  const resistances=[pdh,pmh,...recentHighs].filter(Number.isFinite);
+  const supports=[pdl,pml,...recentLows].filter(Number.isFinite);
+
+  const trendBull = (tf==="D" || current>(vw[idx]||0)) && e9[idx]>e20[idx] && (structure.hh || structure.hl || dailyStructure.hl);
+  const trendBear = (tf==="D" || current<(vw[idx]||Infinity)) && e9[idx]<e20[idx] && (structure.lh || structure.ll || dailyStructure.ll);
+  const trendBias = trendBull ? "Bullish" : trendBear ? "Bearish" : "Neutral";
+
+  let best=null;
+  const directions=[
+    {side:"Bullish", levels:resistances, breakOk:(b,l)=>b.c>l*1.0015, retestOk:(b,l)=>Math.abs(b.l-l)/l<=0.004 && b.c>=l, confirmOk:(r,c)=>c.c>r.h && c.c>c.o, stop:(r,l,atrv)=>Math.min(r.l, l-0.5*atrv), entry:(c)=>c.h, tpSign:1},
+    {side:"Bearish", levels:supports, breakOk:(b,l)=>b.c<l*0.9985, retestOk:(b,l)=>Math.abs(b.h-l)/l<=0.004 && b.c<=l, confirmOk:(r,c)=>c.c<r.l && c.c<c.o, stop:(r,l,atrv)=>Math.max(r.h, l+0.5*atrv), entry:(c)=>c.l, tpSign:-1}
+  ];
+
+  for(const d of directions){
+    for(const level of d.levels){
+      for(let bi=Math.max(15,bars.length-60); bi<bars.length-2; bi++){
+        const b=bars[bi], prior=bars[bi-1], localVolAvg=avg(vols.slice(Math.max(0,bi-20),bi));
+        if(!d.breakOk(b,level)) continue;
+        const beyond = d.side==="Bullish" ? (b.c-level)/level : (level-b.c)/level;
+        const cleanClose = beyond>=0.0015 && beyond<=0.018;
+        const strongBody = bodyPct(b)>=0.48;
+        const wickClean = d.side==="Bullish" ? upperWickPct(b)<=0.38 : lowerWickPct(b)<=0.38;
+        const volBreak = localVolAvg ? b.v/localVolAvg : 0;
+        if(volBreak<1.2 || !strongBody) continue;
+        for(let ri=bi+1; ri<bars.length-1; ri++){
+          const r=bars[ri], c=bars[ri+1];
+          if(!d.retestOk(r,level)) continue;
+          const conf=d.confirmOk(r,c);
+          const rsiVal=rs[ri+1], atrVal=at[ri+1] || (current*.01), vwapVal=vw[ri+1];
+          const emaAlign = d.side==="Bullish" ? e9[ri+1]>=e20[ri+1] || c.c>e9[ri+1] : e9[ri+1]<=e20[ri+1] || c.c<e9[ri+1];
+          const vwapAlign = tf==="D" ? true : d.side==="Bullish" ? c.c>vwapVal : c.c<vwapVal;
+          const rsiAlign = d.side==="Bullish" ? rsiVal>50 && rsiVal<75 : rsiVal<50 && rsiVal>25;
+          const confVol = c.v > r.v && c.v > (localVolAvg||0);
+          const entry=d.entry(c), stop=d.stop(r,level,atrVal);
+          const risk=Math.abs(entry-stop);
+          if(!risk || risk<=0) continue;
+          const nearest = d.side==="Bullish" ? Math.min(...resistances.filter(x=>x>entry+0.2*risk), entry+2*risk) : Math.max(...supports.filter(x=>x<entry-0.2*risk), entry-2*risk);
+          const tp1 = Number.isFinite(nearest) ? nearest : entry + d.tpSign*2*risk;
+          const measured = entry + d.tpSign*Math.max(2.5*risk, Math.abs(b.c-level));
+          const rr=Math.abs(tp1-entry)/risk;
+          const distFromLevel=Math.abs(current-level)/level;
+          const rejection=[];
+          if(rr<2) rejection.push("Risk/reward below 1:2");
+          if(distFromLevel>settings.maxRetestDist) rejection.push("Price moved too far from retest level");
+          if(volBreak<settings.minBreakRvol) rejection.push("Breakout/breakdown volume below required RVOL");
+          if(liq.spreadRisk==="HIGH") rejection.push("High spread/slippage risk proxy");
+          if(badTimeWindow) rejection.push("Outside preferred NY trading window");
+          if(regimeConflict) rejection.push("SPY/QQQ regime alignment is not supportive");
+          if(!vwapAlign) rejection.push("VWAP is against the trade");
+          if(!emaAlign) rejection.push("EMA 9/20 is conflicting or flat");
+          if(!rsiAlign) rejection.push("RSI momentum is not clean");
+          if(!conf) rejection.push("No confirmation candle after retest");
+          if(regimeName==="CHOPPY") rejection.push("Market regime is choppy");
+          const failedInside = d.side==="Bullish" ? c.c<level : c.c>level;
+          if(failedInside) rejection.push("Price closed back inside old range");
+
+          let score=0;
+          score += Math.min(20, (cleanClose?8:3)+(strongBody?7:0)+(wickClean?5:0));
+          score += Math.min(25, (d.retestOk(r,level)?13:0)+(Math.abs((d.side==="Bullish"?r.l:r.h)-level)/level<=0.0025?7:3)+(failedInside?0:5));
+          score += Math.min(15, (volBreak>=1.5?9:4)+(confVol?6:0));
+          score += Math.min(15, (vwapAlign?5:0)+(emaAlign?5:0)+((d.side==="Bullish"?trendBull:trendBear)?5:0));
+          score += Math.min(10, rsiAlign?8:3);
+          score += Math.min(15, rr>=3?15:rr>=2?11:3);
+          if(regimeName==="CHOPPY") score-=12;
+          if(badTimeWindow) score-=8;
+          if(regimeConflict) score-=10;
+          if(rejection.includes("Price moved too far from retest level")) score-=10;
+          if(rejection.includes("No confirmation candle after retest")) score-=12;
+          score=Math.max(0,Math.min(100,Math.round(score)));
+          const confidence = entryConfidence(score, rr, rejection.length, rsiVal, volBreak, distFromLevel, regimeName, conf, {spreadRisk:liq.spreadRisk,badTimeWindow,regimeConflict});
+
+          const candidate={ticker, direction:d.side, setupType: conf ? "Break and Retest" : "Failed / Unconfirmed Retest", score, confidence, grade:classifyGrade(score), current, breakLevel:level, retestLevel:level, entry, stop, tp1, tp2:measured, rr, atr:atrVal, vwap:vwapVal, ema9:e9[idx], ema20:e20[idx], rsi:rsiVal, rvol:volBreak, trendBias, rejection, confirmation:conf, invalidation:stop, avgDollarVol:liq.avgDollarVol, spreadRisk:liq.spreadRisk, timeWindow:badTimeWindow?"Poor":"Preferred", regimeAlignment:regimeDetail.alignment||"Unknown", reason:`${d.side} break of ${fmt(level)} followed by retest within tolerance. ${conf?"Confirmation candle present.":"Confirmation is missing or weak."}`, fail:`Fails if price closes back through ${fmt(level)}, volume dries up, or VWAP/EMA/market alignment turns against the setup.`};
+          if(!best || candidate.score>best.score) best=candidate;
+        }
+      }
+    }
+  }
+
+  if(!best){
+    const vwapStatus = tf==="D" ? "Daily mode" : current>(vw[idx]||0)?"Above VWAP":current<(vw[idx]||Infinity)?"Below VWAP":"VWAP unclear";
+    return {ticker,direction:trendBias,setupType:"No Setup",grade:"No Trade",score:0,confidence:0,current,breakLevel:null,retestLevel:null,entry:null,stop:null,tp1:null,tp2:null,rr:null,atr:at[idx],vwap:vw[idx],ema9:e9[idx],ema20:e20[idx],rsi:rs[idx],rvol,trendBias,rejection:["No confirmed break-and-retest pattern found"],confirmation:false,invalidation:null,avgDollarVol:liq.avgDollarVol,spreadRisk:liq.spreadRisk,timeWindow:badTimeWindow?"Poor":"Preferred",regimeAlignment:regimeDetail.alignment||"Unknown",reason:"No clean recent break, retest, and confirmation sequence. Waiting is the correct action.",fail:"No trade. Do not manufacture a setup.",decision:"NO TRADE"};
+  }
+  const hardBlock = best.rejection.some(x=>["High spread/slippage risk proxy","Outside preferred NY trading window","SPY/QQQ regime alignment is not supportive"].includes(x));
+  best.decision=finalDecision(best.score,best.rr,best.rejection.length,regimeName,hardBlock);
+  if(best.score<55) best.decision="NO TRADE";
+  return best;
+}
+
+async function marketRegime(apiKey, tf){
+  try{
+    const spy = await fetchAggs("SPY",tf,tf==="D"?160:12,apiKey);
+    const qqq = await fetchAggs("QQQ",tf,tf==="D"?160:12,apiKey);
+    const evalReg=(bars)=>{
+      const c=bars.map(b=>b.c), e9=ema(c,9), e20=ema(c,20), vw=sessionVWAP(bars), i=bars.length-1, s=trendStructure(bars);
+      const above = tf==="D" ? c[i]>e20[i] : c[i]>(vw[i]||0);
+      const below = tf==="D" ? c[i]<e20[i] : c[i]<(vw[i]||Infinity);
+      return {above,below,up:e9[i]>e20[i]&&(s.hh||s.hl),down:e9[i]<e20[i]&&(s.lh||s.ll), close:c[i], ema9:e9[i], ema20:e20[i]};
+    };
+    const a=evalReg(spy), b=evalReg(qqq);
+    const sameBull = a.above && b.above;
+    const sameBear = a.below && b.below;
+    const trending = (sameBull&&a.up&&b.up)||(sameBear&&a.down&&b.down);
+    const mixed = (a.above&&b.below)||(a.below&&b.above);
+    const name = trending ? "TRENDING" : mixed ? "CHOPPY" : "NEUTRAL";
+    const alignment = sameBull ? "Bullish" : sameBear ? "Bearish" : mixed ? "Mixed" : "Neutral";
+    return {name, alignment, spy:a, qqq:b};
+  }catch(e){ return {name:"NEUTRAL", alignment:"Unknown", error:e.message}; }
+}
+
+async function scan(isAuto=false){
+  if(lastScanRunning) return;
+  lastScanRunning=true;
+  const key=$("apiKey").value.trim();
+  if(!key){ lastScanRunning=false; alert("Enter a Polygon API key first."); return; }
+  localStorage.setItem("polygon_api_key",key);
+  localStorage.setItem("br_watchlist",$("watchlist").value.trim());
+  const tf=$("tf").value;
+  saveQualitySettings();
+  const settings = qualitySettings();
+  const tickers=$("watchlist").value.split(",").map(x=>x.trim().toUpperCase()).filter(Boolean);
+  $("scanBtn").disabled=true; $("loading").classList.add("on"); $("results").innerHTML="";
+  let regime=await marketRegime(key,tf);
+  const regimeName = regimeNameOf(regime);
+  $("regime").innerHTML=`<span class="regime ${regimeName.toLowerCase()}">${regimeName}</span><div class="small">SPY/QQQ: ${regime.alignment||"Unknown"}</div>`;
+  const results=[];
+  for(const t of tickers){
+    try{
+      setApiStatus(`SCAN ${t}`);
+      const daysBack = tf==="D"?260:tf==="60"?60:15;
+      const bars = await fetchAggs(t,tf,daysBack,key);
+      const regular = tf==="D" ? bars : bars.filter(b=>isRegular(b.t) || isPremarket(b.t));
+      const daily = tf==="D" ? bars : aggregateDailyFromBars(regular);
+      const r=evaluateTicker(t,regular,daily,tf,regime,settings);
+      results.push(r);
+      render(results);
+    }catch(e){
+      results.push({ticker:t,error:e.message,score:0,confidence:0,grade:"No Trade",decision:"NO TRADE"});
+      render(results);
+    }
+  }
+  const maxTrades = regimeName==="TRENDING" ? 4 : regimeName==="NEUTRAL" ? 2 : 0;
+  const tradeList = results.filter(r=>r.decision==="TRADE").sort((a,b)=>b.score-a.score);
+  tradeList.slice(maxTrades).forEach(r=>{ r.decision="WATCH"; r.confidence=Math.min(r.confidence||0,74); r.rejection=(r.rejection||[]).concat(["Auto cap reached for current market regime"]); });
+  saveScanHistory(results, regimeName + " / " + (regime.alignment||"Unknown"), tf);
+  renderHistory();
+  render(results);
+  $("count").textContent=results.length;
+  $("candidates").textContent=results.filter(r=>r.decision==="TRADE").length;
+  $("updated").textContent=new Date().toLocaleString();
+  setApiStatus("SAFE");
+  $("scanBtn").disabled=false; $("loading").classList.remove("on"); lastScanRunning=false;
+}
+
+function render(results){
+  const sorted=[...results].sort((a,b)=>(b.score||0)-(a.score||0));
+  $("results").innerHTML=sorted.map(cardHTML).join("");
+}
+function clsFor(r){
+  if(r.error) return "notrade";
+  if(r.decision==="TRADE") return r.direction==="Bullish"?"bullish":"bearish";
+  if(r.decision==="WATCH") return "watch";
+  return "notrade";
+}
+function gradeCls(g){
+  if((g||"").startsWith("A+")) return "aplus";
+  if((g||"").startsWith("Valid")) return "valid";
+  if((g||"").startsWith("Weak")) return "weak";
+  return "no";
+}
+function cardHTML(r){
+  if(r.error){
+    return `<article class="card notrade"><div class="card-head"><div><div class="ticker">${r.ticker}</div><div class="price error">${r.error}</div></div><span class="badge no">NO DATA</span></div><div class="body"><div class="reason"><h4>Issue</h4><p>Could not scan this ticker. If this says 429, the API limit was reached; scanner cooldown is active. Reduce watchlist or wait before scanning again.</p></div></div><div class="footer-decision"><span class="decision no">NO TRADE</span><span class="small">Data unavailable</span></div></article>`;
+  }
+  const directionCls = r.direction==="Bullish"?"bull":r.direction==="Bearish"?"bear":"neutral";
+  const decisionCls = r.decision==="TRADE"?"trade":r.decision==="WATCH"?"watch":"no";
+  const reject = (r.rejection&&r.rejection.length)?r.rejection.join("; "):"No hard rejection triggered.";
+  return `<article class="card ${clsFor(r)}">
+    <div class="card-head">
+      <div><div class="ticker">${r.ticker}</div><div class="price">Current: $${fmt(r.current)}</div></div>
+      <div class="badges"><span class="badge ${directionCls}">${r.direction}</span><span class="badge ${gradeCls(r.grade)}">${r.grade}</span></div>
+    </div>
+    <div class="body">
+      <div class="score-row"><div class="score">${r.score||0}</div><div class="bar"><div class="fill" style="width:${r.score||0}%"></div></div><span class="confidence-pill ${confidenceClass(r.confidence||0)}">Entry Confidence ${r.confidence||0}%</span></div>
+      <div class="kv">
+        <div class="box"><div class="label">Setup Type</div><div class="value">${r.setupType}</div></div>
+        <div class="box"><div class="label">Trend Bias</div><div class="value">${r.trendBias}</div></div>
+        <div class="box"><div class="label">Break Level</div><div class="value">$${fmt(r.breakLevel)}</div></div>
+        <div class="box"><div class="label">Retest Level</div><div class="value">$${fmt(r.retestLevel)}</div></div>
+      </div>
+      <div class="tradebox">
+        <div class="box"><div class="label">Entry</div><div class="value">$${fmt(r.entry)}</div></div>
+        <div class="box"><div class="label">Stop Loss</div><div class="value">$${fmt(r.stop)}</div></div>
+        <div class="box"><div class="label">R/R</div><div class="value">${fmt(r.rr)}R</div></div>
+        <div class="box"><div class="label">TP1</div><div class="value">$${fmt(r.tp1)}</div></div>
+        <div class="box"><div class="label">TP2</div><div class="value">$${fmt(r.tp2)}</div></div>
+        <div class="box"><div class="label">Invalidation</div><div class="value">$${fmt(r.invalidation)}</div></div>
+      </div>
+      <div class="kv">
+        <div class="box"><div class="label">VWAP Status</div><div class="value">${Number.isFinite(r.vwap)?(r.current>r.vwap?"Above VWAP":"Below VWAP"):"—"}</div></div>
+        <div class="box"><div class="label">EMA 9/20</div><div class="value">${fmt(r.ema9)} / ${fmt(r.ema20)}</div></div>
+        <div class="box"><div class="label">RSI 14</div><div class="value">${fmt(r.rsi,1)}</div></div>
+        <div class="box"><div class="label">Volume Status</div><div class="value">${Number.isFinite(r.rvol)?fmt(r.rvol,2)+"x":"—"}</div></div>
+        <div class="box"><div class="label">ATR 14</div><div class="value">${fmt(r.atr)}</div></div>
+        <div class="box"><div class="label">Confirmation</div><div class="value">${r.confirmation?"Yes":"No"}</div></div>
+      </div>
+      <div class="reason"><h4>Reason for Setup</h4><p>${r.reason}</p></div>
+      <div class="reason"><h4>Reason Setup Could Fail / Rejection</h4><p>${r.fail} ${reject}</p></div>
+      ${r.decision==="TRADE"?'<div class="reminder"><h4>Small Execution Reminder</h4><p>'+executionReminder(r)+'</p></div>':""}
+    </div>
+    <div class="footer-decision"><span class="decision ${decisionCls}">${r.decision}</span><span class="small">Automatic decision engine</span></div>
+  </article>`;
+}
+</script>
+</body>
+</html>
